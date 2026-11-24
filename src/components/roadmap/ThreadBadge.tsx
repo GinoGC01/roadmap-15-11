@@ -10,13 +10,17 @@ export function ThreadBadge({ threadId }: ThreadBadgeProps) {
   const short =
     threadId === 'sql'
       ? 'SQL'
-      : threadId.startsWith('proyecto')
-        ? 'Proyecto'
+      : threadId.startsWith('plataforma')
+        ? 'Plataforma B2B'
         : threadId === 'testing'
           ? 'Testing'
           : threadId === 'redes'
             ? 'Redes'
-            : (thread?.name ?? threadId)
+            : threadId === 'matematica-justo-a-tiempo'
+              ? 'Matemática'
+              : threadId === 'modelo-propio-via-a'
+                ? 'Modelo propio'
+                : (thread?.name ?? threadId)
 
   return (
     <Badge variant="outline" title={thread?.description.text ?? threadId}>

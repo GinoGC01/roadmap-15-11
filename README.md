@@ -2,13 +2,23 @@
 
 > Tu roadmap, tecla por tecla.
 
-Interfaz para seguir el roadmap de 28 semanas (350 h) de **AI Engineering / Backend**: etapas, jornadas, entregables y registro de avance.
+Interfaz para seguir el roadmap por proyectos de **AI Engineering + Backend** (32 semanas, 240–320 h): sprints, semanas, jornadas (Lun–Vie), entregables, recursos y registro de avance.
 
 - **Fuente de verdad:** `src/db/roadmap.json` (generado desde `roadmap.md`).
-- **Persistencia:** `localStorage` (avance, checklist de cada entregable y notas del registro).
+- **Persistencia:** `localStorage` (avance por jornada, notas semanales y sprints completados).
+- **Recursos:** cada sprint muestra sus links originales (inglés) y su opción en español, accesibles desde la semana y desde el sprint.
+- **Jornadas:** cada semana tiene 5 días (Lun–Vie). Cada día indica **qué aprendés** (tema concreto), **qué hacés** (acción), el **entregable** (si aplica), el **tiempo estimado** (1 h 30) y un **recurso específico** (curso/lección, no una portada).
 - **Confirmación:** marcar una jornada como hecha pide confirmación en un diálogo; desmarcarla es inmediato (y conserva las notas).
 - **Estilo:** neumorphism sobre paleta pastel de libro, tipografía `Source Code Pro`, tema claro/oscuro (o automático según el sistema).
-- **View transitions:** transición de página con `<ViewTransition>` de React 19 y revelado circular al cambiar de tema (API nativa del navegador, con fallback y respeto a `prefers-reduced-motion`).- **Nombre:** centralizado en `src/config/app.ts` (`APP_NAME`, `APP_TAGLINE`).
+- **View transitions:** transición de página con `<ViewTransition>` de React 19 y revelado circular al cambiar de tema (API nativa del navegador, con fallback y respeto a `prefers-reduced-motion`).
+- **Nombre:** centralizado en `src/config/app.ts` (`APP_NAME`, `APP_TAGLINE`).
+
+## Proyecto
+
+El roadmap está organizado alrededor de **Atlas**, una plataforma de conocimiento con IA para equipos de soporte y pymes, con dos vías que avanzan juntas:
+
+- **Vía A:** construir tu propio modelo de IA (mini-GPT, fine-tuning).
+- **Vía B:** construir una plataforma B2B monetizable (RAG, agentes, multi-tenant).
 
 ## Comandos
 
@@ -28,10 +38,10 @@ src/
   context/        RoadmapContext · ProgressContext · ThemeContext (+ sus providers)
   db/             roadmap.json (core) · types.ts · index.ts (selectores)
   server/querys/  capa de acceso async (hoy contra el JSON, lista para un servidor)
-  hooks/          useRoadmap · useProgress · useTheme · useLocalStorage · useRoadmapSearch
+  hooks/          useRoadmap · useProgress · useWeekActions · useTheme · useLocalStorage · useRoadmapSearch
   layouts/        AppLayout (shell con sidebar + topbar)
   routes/         paths.ts + definición de rutas
-  pages/          Dashboard · Roadmap · Etapa · Semana · Jornada · 404
+  pages/          Dashboard · Roadmap · Sprint · Semana · 404
   styles/         theme.css (tokens) · globals.css · components.css · app.css
 scripts/
   build-roadmap-db.mjs   parser de roadmap.md → src/db/roadmap.json
@@ -39,18 +49,19 @@ scripts/
 
 ## Cómo funciona
 
-1. `scripts/build-roadmap-db.mjs` parsea `roadmap.md` (etapas, semanas, jornadas, entregables, guías, evaluaciones e hilos transversales) y genera `src/db/roadmap.json`. Valida 7 etapas / 28 semanas / 140 jornadas antes de escribir.
+1. `scripts/build-roadmap-db.mjs` parsea `roadmap.md` (sprints, semanas, proyectos, entregables, hilos transversales, recursos) y genera `src/db/roadmap.json`. Valida 8 sprints / 32 semanas antes de escribir.
 2. `src/server/querys/roadmap.ts` expone ese JSON con funciones `async`. Para migrar a un servidor real se reemplazan los cuerpos por `fetch` (mismo contrato).
-3. `RoadmapProvider` carga los datos una vez y los comparte; `ProgressProvider` maneja el avance y lo persiste en `localStorage` (`roadmap-ai:progress:v1`).
+3. `RoadmapProvider` carga los datos una vez y los comparte; `ProgressProvider` maneja el avance y lo persiste en `localStorage` (`roadmap-ai:progress:v3`).
 4. Los hooks (`src/hooks`) concentran la lógica: los componentes solo renderizan.
 
 ## Datos guardados
 
 ```json
 {
-  "version": 1,
-  "days": { "sem-01-lun": { "done": true, "completedAt": "…", "notes": { "understood": "", "blocked": "", "next": "" } } },
-  "steps": { "sem-01": [true, false, false, false, false, false] },
+  "version": 3,
+  "days": { "sem-05-lun": { "done": true, "completedAt": "…" } },
+  "weeks": { "sem-05": { "notes": { "understood": "", "blocked": "", "next": "" } } },
+  "sprints": { "sprint-02": { "done": false, "completedAt": null, "demoNote": "" } },
   "updatedAt": "…"
 }
 ```
@@ -60,7 +71,10 @@ scripts/
 | Ruta | Pantalla |
 |---|---|
 | `/` | Panel de avance |
-| `/roadmap` | Timeline de etapas y semanas |
-| `/etapa/:stageId` | Detalle de una etapa |
-| `/semana/:weekNumber` | Semana completa con entregable y guía |
-| `/dia/:dayId` | Jornada con ancla, práctica, desafío y registro |
+| `/roadmap` | Timeline de sprints y semanas |
+| `/sprint/:sprintId` | Detalle de un sprint con sus semanas |
+| `/semana/:weekNumber` | Semana completa con proyecto, fundamentos, entregable y registro |
+
+## Parche aplicado
+
+El roadmap incorpora `parches/patch.01.md`: de 28 semanas por disciplina a 32 semanas por proyectos, con ritmo de 1 h 30 por jornada, 8 sprints, Vía A (modelo propio) y Vía B (plataforma B2B Atlas), y una etapa de Mercado (Sprint 8).

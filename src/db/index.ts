@@ -1,25 +1,23 @@
 import raw from './roadmap.json'
-import type { Day, Roadmap, Stage, Week } from './types'
+import type { Roadmap, Sprint, Week } from './types'
 
 export * from './types'
 
 /** Fuente de verdad de la app. Se genera con `npm run db:build`. */
 export const roadmap = raw as Roadmap
 
-export const stages: Stage[] = roadmap.stages
+export const sprints: Sprint[] = roadmap.sprints
 
-export const weeks: Week[] = stages.flatMap((stage) => stage.weeks)
+export const weeks: Week[] = sprints.flatMap((sprint) => sprint.weeks)
 
-export const days: Day[] = weeks.flatMap((week) => week.days)
+export const totalWeeks = weeks.length
 
-export const totalDays = days.length
-
-export function getStageById(id: string): Stage | undefined {
-  return stages.find((stage) => stage.id === id)
+export function getSprintById(id: string): Sprint | undefined {
+  return sprints.find((sprint) => sprint.id === id)
 }
 
-export function getStageByNumber(number: number): Stage | undefined {
-  return stages.find((stage) => stage.number === number)
+export function getSprintByNumber(number: number): Sprint | undefined {
+  return sprints.find((sprint) => sprint.number === number)
 }
 
 export function getWeekById(id: string): Week | undefined {
@@ -30,25 +28,17 @@ export function getWeekByNumber(number: number): Week | undefined {
   return weeks.find((week) => week.number === number)
 }
 
-export function getDayById(id: string): Day | undefined {
-  return days.find((day) => day.id === id)
+export function getSprintOfWeek(week: Week): Sprint | undefined {
+  return sprints.find((sprint) => sprint.weeks.some((item) => item.id === week.id))
 }
 
-export function getStageOfWeek(week: Week): Stage | undefined {
-  return stages.find((stage) => stage.weeks.some((item) => item.id === week.id))
-}
-
-export function getWeekOfDay(day: Day): Week | undefined {
-  return weeks.find((week) => week.days.some((item) => item.id === day.id))
-}
-
-/** Jornada anterior y siguiente en el orden del roadmap (semana → día). */
-export function getAdjacentDays(dayId: string): { previous: Day | null; next: Day | null } {
-  const index = days.findIndex((day) => day.id === dayId)
+/** Semana anterior y siguiente en el orden del roadmap (semana → semana). */
+export function getAdjacentWeeks(weekId: string): { previous: Week | null; next: Week | null } {
+  const index = weeks.findIndex((week) => week.id === weekId)
   if (index === -1) return { previous: null, next: null }
   return {
-    previous: index > 0 ? days[index - 1] : null,
-    next: index < days.length - 1 ? days[index + 1] : null,
+    previous: index > 0 ? weeks[index - 1] : null,
+    next: index < weeks.length - 1 ? weeks[index + 1] : null,
   }
 }
 

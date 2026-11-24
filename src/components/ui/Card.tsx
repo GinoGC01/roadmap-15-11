@@ -9,6 +9,7 @@ interface CardProps {
   flat?: boolean
   inset?: boolean
   tight?: boolean
+  id?: string
   style?: CSSProperties
 }
 
@@ -20,10 +21,12 @@ export function Card({
   flat = false,
   inset = false,
   tight = false,
+  id,
   style,
 }: CardProps) {
   return (
     <Tag
+      id={id}
       className={cx(
         'card',
         flat && 'card--flat',

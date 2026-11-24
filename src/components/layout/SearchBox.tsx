@@ -4,9 +4,8 @@ import { useRoadmapSearch } from '../../hooks/useRoadmapSearch'
 import type { SearchResult } from '../../server/querys'
 
 const KIND_LABEL: Record<SearchResult['kind'], string> = {
-  etapa: 'Etapa',
+  sprint: 'Sprint',
   semana: 'Semana',
-  jornada: 'Jornada',
   recurso: 'Recurso',
 }
 
@@ -21,7 +20,7 @@ export function SearchBox() {
         className="input search__input"
         type="search"
         value={query}
-        placeholder="Buscar etapa, semana, jornada o recurso…"
+        placeholder="Buscar sprint, semana o recurso…"
         onChange={(event) => {
           setQuery(event.target.value)
           setOpen(true)

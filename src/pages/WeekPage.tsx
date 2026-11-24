@@ -2,20 +2,30 @@ import { Link, useParams } from 'react-router-dom'
 import type { CSSProperties } from 'react'
 import { Card } from '../components/ui/Card'
 import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
 import { Checkbox } from '../components/ui/Checkbox'
 import { RichText } from '../components/ui/RichText'
 import { ResourceLinks } from '../components/roadmap/ResourceLinks'
-import { ThreadBadge } from '../components/roadmap/ThreadBadge'
-import { DeliverableCard } from '../components/roadmap/DeliverableCard'
 import { EmptyState } from '../components/ui/EmptyState'
 import { paths } from '../routes/paths'
 import { useDayActions } from '../hooks/useDayActions'
-import { useRoadmapSelectors } from '../hooks/useRoadmap'
+import { useRoadmap, useRoadmapSelectors } from '../hooks/useRoadmap'
+import { useProgress } from '../hooks/useProgress'
+import { formatMinutes } from '../utils/format'
+
+const NOTE_FIELDS = [
+  { key: 'understood', label: 'Qué entendí' },
+  { key: 'blocked', label: 'Qué me trabó' },
+  { key: 'next', label: 'Qué sigue' },
+] as const
 
 export function WeekPage() {
   const { weekNumber } = useParams()
-  const { isDayDone, markDone, markUndone } = useDayActions()
-  const { getWeek, getStageOfWeek, weeks } = useRoadmapSelectors()
+  const { isDayDone, markDayDone, markDayUndone, markWeekDone, markWeekUndone, setWeekNotes } =
+    useDayActions()
+  const { getWeek, getSprintOfWeek, weeks } = useRoadmapSelectors()
+  const { roadmap } = useRoadmap()
+  const { state } = useProgress()
   const week = getWeek(Number(weekNumber))
 
   if (!week) {
@@ -34,27 +44,80 @@ export function WeekPage() {
     )
   }
 
-  const stage = getStageOfWeek(week)
+  const sprint = getSprintOfWeek(week)
   const index = weeks.findIndex((item) => item.id === week.id)
   const previous = index > 0 ? weeks[index - 1] : null
   const next = index < weeks.length - 1 ? weeks[index + 1] : null
+  const notes = state.weeks[week.id]?.notes ?? { understood: '', blocked: '', next: '' }
+  const daysDone = week.days.filter((day) => isDayDone(day.id)).length
+  const weekDone = daysDone === week.days.length
+  const sprintResources = sprint
+    ? (roadmap?.meta.sprintResources.find((item) => item.sprint === sprint.number) ?? null)
+    : null
 
   return (
     <div className="page">
       <header className="page__head">
         <span className="eyebrow">
-          {stage ? `Etapa ${stage.number} · ${stage.title}` : 'Semana'} · Semana {week.number}
+          {sprint ? `Sprint ${sprint.number} · ${sprint.title}` : 'Semana'} · Semana {week.number}
         </span>
-        <h1 className="page__title">{week.title}</h1>
-        {week.objective ? (
-          <p className="muted page__lead">
-            <RichText raw={week.objective.raw} />
-          </p>
-        ) : null}
+        <span className="eyebrow">Qué construís esta semana</span>
+        <h1 className="page__title">{week.project.text}</h1>
+        <div className="row wrap">
+          <Badge variant={weekDone ? 'solid' : 'muted'}>
+            {daysDone}/{week.days.length} jornadas
+          </Badge>
+          <Button
+            variant={weekDone ? 'default' : 'primary'}
+            size="sm"
+            onClick={() =>
+              weekDone
+                ? markWeekUndone({
+                    id: week.id,
+                    dayIds: week.days.map((day) => day.id),
+                    label: `Semana ${week.number}`,
+                  })
+                : markWeekDone({
+                    id: week.id,
+                    dayIds: week.days.map((day) => day.id),
+                    label: `Semana ${week.number}`,
+                  })
+            }
+          >
+            {weekDone ? 'Desmarcar semana' : 'Marcar semana completada'}
+          </Button>
+        </div>
       </header>
 
-      {week.deliverable ? (
-        <DeliverableCard deliverable={week.deliverable} weekId={week.id} />
+      {week.fundamentals ? (
+        <Card inset className="week-fundamentals">
+          <span className="eyebrow">Fundamentos de la semana</span>
+          <p><RichText raw={week.fundamentals.raw} /></p>
+        </Card>
+      ) : null}
+
+      <Card className="week-deliverable" accent>
+        <div className="stack-sm">
+          <span className="eyebrow">Entregable del viernes</span>
+          <h2 className="section__title">{week.deliverable.text}</h2>
+        </div>
+        <p className="muted">
+          Escribí el README.md antes del código y completalo al final con "qué aprendí y qué falló".
+        </p>
+      </Card>
+
+      {sprintResources ? (
+        <Card className="sprint-resources">
+          <span className="eyebrow">Recursos del sprint</span>
+          <div className="stack-sm">
+            <span className="faint">Original (inglés)</span>
+            <ResourceLinks links={sprintResources.original.links} />
+          </div>
+          <div className="stack-sm">
+            <span className="faint">Opción en español</span>
+            <ResourceLinks links={sprintResources.spanish.links} />
+          </div>
+        </Card>
       ) : null}
 
       <section className="stack">
@@ -63,58 +126,76 @@ export function WeekPage() {
           return (
             <Card
               key={day.id}
+              id={day.id}
               className={`day-card${done ? ' day-card--done' : ''}`}
-              style={stage ? ({ '--accent': stage.color } as CSSProperties) : undefined}
+              style={sprint ? ({ '--accent': sprint.color } as CSSProperties) : undefined}
             >
               <div className="day-card__head">
                 <Checkbox
                   checked={done}
                   onChange={() =>
                     done
-                      ? markUndone({ id: day.id, label: `${day.weekday} · Semana ${week.number}` })
-                      : markDone({ id: day.id, label: `${day.weekday} · Semana ${week.number}` })
+                      ? markDayUndone({ id: day.id, label: `${day.weekday} · Semana ${week.number}` })
+                      : markDayDone({ id: day.id, label: `${day.weekday} · Semana ${week.number}` })
                   }
                   label={`Marcar ${day.weekday}`}
                   title={done ? 'Desmarcar jornada' : 'Marcar jornada como hecha'}
                 />
                 <strong className="day-card__weekday">{day.weekday}</strong>
-                {day.threads.map((thread) => (
-                  <ThreadBadge key={thread} threadId={thread} />
-                ))}
-                <Link className="btn btn--sm" to={paths.day(day.id)}>
-                  Detalle
-                </Link>
+                <span className="faint day-card__time">
+                  {formatMinutes(day.estimatedMinutes)}
+                </span>
               </div>
-
               <div className="day-card__blocks">
                 <div className="day-card__block">
-                  <span className="eyebrow">Recurso ancla</span>
-                  <p>
-                    <RichText raw={day.anchor.raw} />
-                  </p>
-                  <ResourceLinks links={day.anchor.links} />
+                  <span className="eyebrow">Qué aprendés</span>
+                  <p><RichText raw={day.learn.raw} /></p>
                 </div>
-
                 <div className="day-card__block">
-                  <span className="eyebrow">Práctica</span>
-                  <p>
-                    <RichText raw={day.practice.raw} />
-                  </p>
-                  <ResourceLinks links={day.practice.links} />
+                  <span className="eyebrow">Qué hacés</span>
+                  <p><RichText raw={day.task.raw} /></p>
                 </div>
-
-                <div className="day-card__block">
-                  <span className="eyebrow">Desafío</span>
-                  <p>
-                    <RichText raw={day.challenge.raw} />
-                  </p>
-                  <ResourceLinks links={day.challenge.links} />
-                </div>
+                {day.deliverable ? (
+                  <div className="day-card__block">
+                    <span className="eyebrow">Entregable</span>
+                    <p><RichText raw={day.deliverable.raw} /></p>
+                  </div>
+                ) : null}
+                {day.resource ? (
+                  <div className="day-card__block">
+                    <span className="eyebrow">Recurso</span>
+                    <ResourceLinks links={[day.resource]} />
+                  </div>
+                ) : null}
               </div>
             </Card>
           )
         })}
       </section>
+
+      <Card className="week-notes" accent>
+        <div className="stack-sm">
+          <span className="eyebrow">Registro de la semana</span>
+          <h2 className="section__title">Qué entendí, qué me trabó, qué sigue</h2>
+        </div>
+
+        <div className="notes-grid">
+          {NOTE_FIELDS.map((field) => (
+            <label key={field.key} className="stack-sm">
+              <span className="eyebrow">{field.label}</span>
+              <textarea
+                className="textarea"
+                rows={3}
+                value={notes[field.key]}
+                placeholder="Escribí acá…"
+                onChange={(event) => setWeekNotes(week.id, field.key, event.target.value)}
+              />
+            </label>
+          ))}
+        </div>
+
+        <p className="faint">El registro se guarda solo en este navegador (localStorage).</p>
+      </Card>
 
       <nav className="pager">
         {previous ? (
@@ -133,11 +214,11 @@ export function WeekPage() {
         )}
       </nav>
 
-      {stage ? (
+      {sprint ? (
         <div className="row wrap">
-          <Badge variant="muted">Etapa {stage.number}</Badge>
-          <Link className="link-arrow" to={paths.stage(stage.id)}>
-            Ver la etapa completa →
+          <Badge variant="muted">Sprint {sprint.number}</Badge>
+          <Link className="link-arrow" to={paths.sprint(sprint.id)}>
+            Ver el sprint completo y sus recursos →
           </Link>
         </div>
       ) : null}

@@ -1,7 +1,7 @@
 import { useContext, useMemo } from 'react'
 import { ProgressContext } from '../context/progress-context'
 import type { ProgressContextValue } from '../context/progress-context'
-import type { Day, Stage, Week } from '../db/types'
+import type { Day, Sprint, Week } from '../db/types'
 import { useRoadmapSelectors } from './useRoadmap'
 
 export function useProgress(): ProgressContextValue {
@@ -11,51 +11,55 @@ export function useProgress(): ProgressContextValue {
 }
 
 export interface ProgressStats {
-  completed: number
-  total: number
+  completedDays: number
+  totalDays: number
+  completedWeeks: number
+  totalWeeks: number
+  completedSprints: number
+  totalSprints: number
   percent: number
   hoursDone: number
   hoursTotal: number
   nextPendingDay: Day | null
   nextPendingWeek: Week | null
-  stepsDone: number
-  stepsTotal: number
+  nextPendingSprint: Sprint | null
 }
 
 export function useProgressStats(): ProgressStats {
   const { state } = useProgress()
-  const { days, stages, getWeekOfDay } = useRoadmapSelectors()
+  const { weeks, days, sprints, getWeekOfDay } = useRoadmapSelectors()
 
   return useMemo(() => {
-    const completed = days.filter((day) => state.days[day.id]?.done).length
-    const total = days.length
-    const hoursPerDay = 2.5
+    const completedDays = days.filter((day) => state.days[day.id]?.done).length
+    const totalDays = days.length
+
+    const weekDone = (week: Week) => week.days.every((day) => state.days[day.id]?.done)
+    const completedWeeks = weeks.filter(weekDone).length
+    const completedSprints = sprints.filter((sprint) => state.sprints[sprint.id]?.done).length
 
     const nextPendingDay = days.find((day) => !state.days[day.id]?.done) ?? null
     const nextPendingWeek = nextPendingDay ? (getWeekOfDay(nextPendingDay) ?? null) : null
+    const nextPendingSprint = nextPendingWeek
+      ? (sprints.find((sprint) => sprint.weeks.some((week) => week.id === nextPendingWeek.id)) ?? null)
+      : null
 
-    let stepsDone = 0
-    let stepsTotal = 0
-    for (const stage of stages) {
-      for (const week of stage.weeks) {
-        const steps = state.steps[week.id] ?? []
-        stepsTotal += week.deliverable?.steps.length ?? 0
-        stepsDone += steps.filter(Boolean).length
-      }
-    }
+    const hoursPerDay = 1.5
 
     return {
-      completed,
-      total,
-      percent: total === 0 ? 0 : Math.round((completed / total) * 100),
-      hoursDone: Math.round(completed * hoursPerDay),
-      hoursTotal: Math.round(total * hoursPerDay),
+      completedDays,
+      totalDays,
+      completedWeeks,
+      totalWeeks: weeks.length,
+      completedSprints,
+      totalSprints: sprints.length,
+      percent: totalDays === 0 ? 0 : Math.round((completedDays / totalDays) * 100),
+      hoursDone: Math.round(completedDays * hoursPerDay),
+      hoursTotal: Math.round(totalDays * hoursPerDay),
       nextPendingDay,
       nextPendingWeek,
-      stepsDone,
-      stepsTotal,
+      nextPendingSprint,
     }
-  }, [state.days, state.steps, days, stages, getWeekOfDay])
+  }, [state.days, state.sprints, days, weeks, sprints, getWeekOfDay])
 }
 
 export interface ScopeProgress {
@@ -72,31 +76,51 @@ export function useWeekProgress(weekId: string): ScopeProgress {
     const week = getWeek(weekId)
     if (!week) return { done: 0, total: 0, percent: 0 }
     const done = week.days.filter((day) => state.days[day.id]?.done).length
-    return { done, total: week.days.length, percent: Math.round((done / week.days.length) * 100) }
+    return {
+      done,
+      total: week.days.length,
+      percent: week.days.length === 0 ? 0 : Math.round((done / week.days.length) * 100),
+    }
   }, [state.days, getWeek, weekId])
 }
 
-export function useStageProgress(stageId: string): ScopeProgress {
+export function useSprintProgress(sprintId: string): ScopeProgress {
   const { state } = useProgress()
-  const { getStage } = useRoadmapSelectors()
+  const { getSprint } = useRoadmapSelectors()
 
   return useMemo(() => {
-    const stage = getStage(stageId)
-    if (!stage) return { done: 0, total: 0, percent: 0 }
-    const allDays = stage.weeks.flatMap((week) => week.days)
-    const done = allDays.filter((day) => state.days[day.id]?.done).length
-    return { done, total: allDays.length, percent: Math.round((done / allDays.length) * 100) }
-  }, [state.days, getStage, stageId])
+    const sprint = getSprint(sprintId)
+    if (!sprint) return { done: 0, total: 0, percent: 0 }
+    const sprintDays = sprint.weeks.flatMap((week) => week.days)
+    const done = sprintDays.filter((day) => state.days[day.id]?.done).length
+    return {
+      done,
+      total: sprintDays.length,
+      percent: sprintDays.length === 0 ? 0 : Math.round((done / sprintDays.length) * 100),
+    }
+  }, [state.days, getSprint, sprintId])
 }
 
-export function useDayProgress(dayId: string) {
+export function useDayDone(day: Day | null) {
   const { state } = useProgress()
-  return state.days[dayId] ?? null
+  if (!day) return null
+  return state.days[day.id] ?? null
 }
 
-export function useStageOfDay(day: Day | null): Stage | undefined {
-  const { getWeekOfDay, getStageOfWeek } = useRoadmapSelectors()
-  if (!day) return undefined
-  const week = getWeekOfDay(day)
-  return week ? getStageOfWeek(week) : undefined
+export function useWeekDone(week: Week | null) {
+  const { state } = useProgress()
+  if (!week) return false
+  return week.days.length > 0 && week.days.every((day) => state.days[day.id]?.done)
+}
+
+export function useSprintDone(sprint: Sprint | null) {
+  const { state } = useProgress()
+  if (!sprint) return false
+  return state.sprints[sprint.id]?.done === true
+}
+
+export function useCanCompleteSprint(sprint: Sprint | null): boolean {
+  const { state } = useProgress()
+  if (!sprint) return false
+  return sprint.weeks.every((week) => week.days.every((day) => state.days[day.id]?.done))
 }

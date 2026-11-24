@@ -66,6 +66,63 @@
   gap: 0.15rem;
 }
 
+/* ---------- Contexto actual ---------- */
+.sidebar__context {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.sidebar__context-title {
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
+.sidebar__context-link {
+  font-size: var(--fs-xs);
+  color: var(--accent-deep);
+  border-bottom: none;
+}
+
+.sidebar__context-link:hover {
+  border-bottom: 1px solid var(--accent-deep);
+}
+
+/* ---------- Grupo de etapa ---------- */
+.sidebar__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar__sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  margin: 0.15rem 0 0.3rem 0.85rem;
+  padding-left: 0.7rem;
+  border-left: 1px solid var(--accent-soft);
+}
+
+.sidebar__sublink {
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-xs);
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  border-bottom: none;
+}
+
+.sidebar__sublink:hover {
+  color: var(--accent-deep);
+}
+
+.sidebar__sublink--active {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
 .sidebar__section {
   margin-top: 1rem;
   padding-left: 0.6rem;
@@ -485,6 +542,102 @@
   gap: 0.35rem;
 }
 
+/* ---------- Proyecto (dashboard hero) ---------- */
+.dashboard__project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.project__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.project__title {
+  font-size: var(--fs-xl);
+  color: var(--ink);
+}
+
+.project__tagline {
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.project__description {
+  max-width: 70ch;
+}
+
+.project__impact {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+}
+
+.project__tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tracks {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.track {
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-raised-xs);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  border: none;
+}
+
+/* ---------- Calentamiento ---------- */
+.warmup {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Semana (detalle) ---------- */
+.week-fundamentals {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+}
+
+.week-deliverable {
+  padding: 0.8rem 0.9rem;
+}
+
+.week-deliverable .section__title {
+  font-size: var(--fs-lg);
+}
+
+.week-notes {
+  padding: 0.8rem 0.9rem;
+}
+
+.sprint-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.sprint-close {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
 /* ---------- Roadmap ---------- */
 .filters {
   display: flex;
@@ -577,6 +730,15 @@
   transform: rotate(180deg);
 }
 
+.week-block--done {
+  border-left: 3px solid var(--accent);
+}
+
+.week-block__chevron--done {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
 .week-block__body {
   display: flex;
   flex-direction: column;
@@ -639,6 +801,10 @@
   font-size: var(--fs-md);
 }
 
+.day-card__time {
+  margin-left: auto;
+}
+
 .day-card__blocks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -676,6 +842,21 @@
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+}
+
+/* ---------- Entrega del desafío ---------- */
+.challenge-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.challenge-delivery--compact {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
 }
 
 .notes-grid {

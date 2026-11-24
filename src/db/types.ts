@@ -21,8 +21,7 @@ export interface TextBlock extends RichText {
 }
 
 export interface JourneyBlock {
-  block: string
-  time: string
+  weekday: string
   description: RichText
 }
 
@@ -38,27 +37,45 @@ export interface LibraryEntry {
   links: ResourceLink[]
 }
 
-export interface StageSummary {
+export interface SprintSummary {
   number: number
   title: string
   weeks: string
-  outcome: string
+  project: string
+  track: string
+}
+
+export interface SprintResource {
+  sprint: number
+  original: TextBlock
+  spanish: TextBlock
 }
 
 export interface RoadmapMeta {
   title: string
   profile: string
+  objectiveDouble: string | null
   pace: {
     daysPerWeek: number
     hoursPerDay: number
-    hoursPerWeek: number
-    totalHours: number
+    hoursPerWeekMax: number
+    totalHoursMin: number
+    totalHoursMax: number
   }
   journey: JourneyBlock[]
+  warmup: TextBlock | null
   rules: RichText[]
   threads: Thread[]
   library: LibraryEntry[]
-  stageSummary: StageSummary[]
+  libraryNote: TextBlock | null
+  sprintSummary: SprintSummary[]
+  sprintResources: SprintResource[]
+  project: {
+    name: string
+    tagline: string
+    description: TextBlock
+    impact: RichText
+  } | null
 }
 
 export interface Deliverable {
@@ -71,30 +88,31 @@ export interface Deliverable {
   steps: RichText[]
 }
 
+export interface Week {
+  id: string
+  number: number
+  project: TextBlock
+  fundamentals: TextBlock | null
+  deliverable: TextBlock
+  days: Day[]
+}
+
 export interface Day {
   id: string
   weekday: string
   weekdayIndex: number
-  anchor: TextBlock
-  practice: TextBlock
-  challenge: TextBlock
-  threads: string[]
+  learn: RichText
+  task: RichText
+  deliverable: RichText | null
+  estimatedMinutes: number
+  resource: ResourceLink | null
 }
 
-export interface Week {
-  id: string
-  number: number
-  title: string
-  objective: RichText | null
-  deliverable: Deliverable | null
-  days: Day[]
-}
-
-export interface StageEvaluation extends RichText {
+export interface SprintEvaluation extends RichText {
   title: string
 }
 
-export interface Stage {
+export interface Sprint {
   id: string
   number: number
   title: string
@@ -102,8 +120,7 @@ export interface Stage {
   weekTo: number
   color: string
   note: TextBlock | null
-  outcome: string
-  evaluation: StageEvaluation | null
+  evaluation: SprintEvaluation | null
   weeks: Week[]
 }
 
@@ -111,5 +128,5 @@ export interface Roadmap {
   version: number
   generatedFrom: string
   meta: RoadmapMeta
-  stages: Stage[]
+  sprints: Sprint[]
 }

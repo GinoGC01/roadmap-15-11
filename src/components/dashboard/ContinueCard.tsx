@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom'
-import { Card } from '../ui/Card'
-import { Button } from '../ui/Button'
-import { RichText } from '../ui/RichText'
-import { Badge } from '../ui/Badge'
-import { ResourceLinks } from '../roadmap/ResourceLinks'
+import { Card } from '../../components/ui/Card'
+import { Button } from '../../components/ui/Button'
+import { RichText } from '../../components/ui/RichText'
+import { Badge } from '../../components/ui/Badge'
+import { ResourceLinks } from '../../components/roadmap/ResourceLinks'
 import { useProgressStats } from '../../hooks/useProgress'
 import { useDayActions } from '../../hooks/useDayActions'
+import { formatMinutes } from '../../utils/format'
 
 export function ContinueCard() {
-  const { markDone } = useDayActions()
+  const { markDayDone } = useDayActions()
   const { nextPendingDay, nextPendingWeek } = useProgressStats()
 
   if (!nextPendingDay || !nextPendingWeek) {
@@ -29,24 +30,36 @@ export function ContinueCard() {
       </div>
 
       <h3 className="continue__title">
-        {nextPendingWeek.title} · {nextPendingDay.weekday}
+        {nextPendingWeek.project.text}
       </h3>
 
       <p className="continue__text">
-        <RichText raw={nextPendingDay.anchor.raw} />
+        <span className="faint">{nextPendingDay.weekday} · Aprendés · </span>
+        <RichText raw={nextPendingDay.learn.raw} />
       </p>
-      <ResourceLinks links={nextPendingDay.anchor.links} />
+      <p className="continue__text">
+        <span className="faint">Hacés · </span>
+        <RichText raw={nextPendingDay.task.raw} />
+      </p>
+      {nextPendingDay.deliverable ? (
+        <p className="continue__text">
+          <span className="faint">Entregable · </span>
+          <RichText raw={nextPendingDay.deliverable.raw} />
+        </p>
+      ) : null}
+      <p className="faint">Tiempo estimado: {formatMinutes(nextPendingDay.estimatedMinutes)}</p>
+      {nextPendingDay.resource ? <ResourceLinks links={[nextPendingDay.resource]} /> : null}
 
       <div className="row wrap">
-        <Link className="btn btn--primary" to={`/dia/${nextPendingDay.id}`}>
-          Abrir jornada
+        <Link className="btn btn--primary" to={`/semana/${nextPendingWeek.number}`}>
+          Abrir semana
         </Link>
         <Button
           onClick={() =>
-            markDone({ id: nextPendingDay.id, label: `${nextPendingDay.weekday} · Semana ${nextPendingWeek.number}` })
+            markDayDone({ id: nextPendingDay.id, label: `${nextPendingDay.weekday} · Semana ${nextPendingWeek.number}` })
           }
         >
-          Marcar como hecha
+          Marcar jornada como hecha
         </Button>
       </div>
     </Card>
