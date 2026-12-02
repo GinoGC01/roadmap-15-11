@@ -75,6 +75,8 @@ scripts/
 | `/sprint/:sprintId` | Detalle de un sprint con sus semanas |
 | `/semana/:weekNumber` | Semana completa con proyecto, fundamentos, entregable y registro |
 
+El router usa `BrowserRouter`, así que las rutas son URLs reales. En Vercel, `vercel.json` reescribe cualquier ruta a `index.html` para que recargar `/semana/1` (o cualquier ruta profunda) no devuelva 404.
+
 ## Parche aplicado
 
 El roadmap incorpora `parches/patch.01.md`: de 28 semanas por disciplina a 32 semanas por proyectos, con ritmo de 1 h 30 por jornada, 8 sprints, Vía A (modelo propio) y Vía B (plataforma B2B Atlas), y una etapa de Mercado (Sprint 8).
